@@ -2,9 +2,10 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const nav = [
-  { to: "/admin", label: "Dashboard", icon: "📊", end: true },
-  { to: "/admin/parts", label: "Parts", icon: "🔧" },
-  { to: "/admin/inquiries", label: "Inquiries", icon: "📬" },
+  { to: "/admin",            label: "Dashboard",       icon: "📊", end: true },
+  { to: "/admin/parts",      label: "Parts",           icon: "🔧" },
+  { to: "/admin/inquiries",  label: "Inquiries",       icon: "📬" },
+  { to: "/admin/fleet",      label: "Fleet",           icon: "🚛" },
 ];
 
 export default function AdminLayout({ title, children, actions }) {

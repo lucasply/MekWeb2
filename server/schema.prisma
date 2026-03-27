@@ -1,5 +1,5 @@
 // Prisma Schema — Car Parts Shop
-// Run: npx prisma migrate dev --name init
+// Run: npx prisma migrate dev --name add-fleet
 
 generator client {
   provider = "prisma-client-js"
@@ -30,6 +30,20 @@ enum InquiryStatus {
   CLOSED
 }
 
+enum FleetRequestType {
+  REPAIR
+  BULK_PARTS
+  BOTH
+}
+
+enum FleetStatus {
+  PENDING
+  IN_PROGRESS
+  QUOTED
+  RESOLVED
+  CLOSED
+}
+
 // ─── Models ──────────────────────────────────────────────────────────────────
 
 model User {
@@ -54,15 +68,15 @@ model Part {
   id          String   @id @default(uuid())
   name        String
   description String?
-  sku         String   @unique              // stock-keeping unit, e.g. "TOY-CAM-2020-BRK"
-  carMake     String   @map("car_make")     // e.g. Toyota
-  carModel    String   @map("car_model")    // e.g. Camry
-  yearFrom    Int      @map("year_from")    // earliest compatible year
-  yearTo      Int?     @map("year_to")      // null = still in production
+  sku         String   @unique
+  carMake     String   @map("car_make")
+  carModel    String   @map("car_model")
+  yearFrom    Int      @map("year_from")
+  yearTo      Int?     @map("year_to")
   price       Decimal  @db.Decimal(10, 2)
   stock       Int      @default(0)
   imageUrl    String?  @map("image_url")
-  isActive    Boolean  @default(true) @map("is_active") // soft-delete flag
+  isActive    Boolean  @default(true) @map("is_active")
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
@@ -73,27 +87,72 @@ model Part {
 }
 
 model Inquiry {
-  id              String        @id @default(uuid())
-  customerName    String        @map("customer_name")
-  customerEmail   String        @map("customer_email")
-  subject         String
-  message         String
-  type            InquiryType   @default(GENERAL)
-  status          InquiryStatus @default(PENDING)
-
-  // Optional: link to a registered user if they're logged in
-  userId          String?       @map("user_id")
-  user            User?         @relation(fields: [userId], references: [id])
-
-  // Optional: link to a specific part the customer is asking about
-  partId          String?       @map("part_id")
-
-  adminNotes      String?       @map("admin_notes")   // internal notes, never shown to customer
-  createdAt       DateTime      @default(now()) @map("created_at")
-  updatedAt       DateTime      @updatedAt @map("updated_at")
+  id            String        @id @default(uuid())
+  customerName  String        @map("customer_name")
+  customerEmail String        @map("customer_email")
+  subject       String
+  message       String
+  type          InquiryType   @default(GENERAL)
+  status        InquiryStatus @default(PENDING)
+  userId        String?       @map("user_id")
+  user          User?         @relation(fields: [userId], references: [id])
+  partId        String?       @map("part_id")
+  adminNotes    String?       @map("admin_notes")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
 
   @@index([status])
   @@index([customerEmail])
   @@index([type])
   @@map("inquiries")
+}
+
+// ─── Fleet ───────────────────────────────────────────────────────────────────
+
+model FleetInquiry {
+  id               String           @id @default(uuid())
+
+  // Business contact info
+  companyName      String           @map("company_name")
+  contactName      String           @map("contact_name")
+  contactEmail     String           @map("contact_email")
+  contactPhone     String?          @map("contact_phone")
+
+  // Fleet details
+  fleetSize        Int              @map("fleet_size")          // total number of vehicles
+  requestType      FleetRequestType @default(BOTH)              @map("request_type")
+  message          String                                        // general notes / repair description
+
+  // Bulk parts request (optional free-text list)
+  partsRequested   String?          @map("parts_requested")    // e.g. "10x brake pads SKU-123, 5x oil filters"
+
+  // Admin management
+  status           FleetStatus      @default(PENDING)
+  adminNotes       String?          @map("admin_notes")
+  quotedAmount     Decimal?         @map("quoted_amount")      @db.Decimal(12, 2)
+
+  vehicles         FleetVehicle[]
+
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt      @map("updated_at")
+
+  @@index([status])
+  @@index([contactEmail])
+  @@index([requestType])
+  @@map("fleet_inquiries")
+}
+
+model FleetVehicle {
+  id             String       @id @default(uuid())
+  fleetInquiryId String       @map("fleet_inquiry_id")
+  fleetInquiry   FleetInquiry @relation(fields: [fleetInquiryId], references: [id], onDelete: Cascade)
+
+  make           String
+  model          String
+  year           Int
+  licensePlate   String?      @map("license_plate")
+  notes          String?      // per-vehicle repair notes
+
+  @@index([fleetInquiryId])
+  @@map("fleet_vehicles")
 }

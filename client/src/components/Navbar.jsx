@@ -24,6 +24,8 @@ export default function Navbar() {
           <NavLink to="/" end className={linkClass}>Home</NavLink>
           <NavLink to="/parts" className={linkClass}>Parts</NavLink>
           <NavLink to="/contact" className={linkClass}>Contact</NavLink>
+          <NavLink to="/fleet" className={linkClass}>Fleet</NavLink>
+
           {isAdmin && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
         </div>
 
@@ -57,6 +59,7 @@ export default function Navbar() {
         <div className="md:hidden bg-dark-800 border-t border-white/5 px-4 pb-4 space-y-3">
           <NavLink to="/" end className={linkClass} onClick={() => setOpen(false)}>Home</NavLink>
           <NavLink to="/parts" className={linkClass} onClick={() => setOpen(false)}>Parts</NavLink>
+          <NavLink to="/fleet" className={linkClass} onClick={() => setOpen(false)}>Fleet</NavLink>
           <NavLink to="/contact" className={linkClass} onClick={() => setOpen(false)}>Contact</NavLink>
           {isAdmin && <NavLink to="/admin" className={linkClass} onClick={() => setOpen(false)}>Admin</NavLink>}
           {user ? (

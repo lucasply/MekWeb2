@@ -9,6 +9,9 @@ import Login from "./pages/Login";
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminParts from "./pages/admin/Parts";
 import AdminInquiries from "./pages/admin/Inquiries";
+import AdminFleet from "./pages/admin/Fleet";
+import Fleet from "./pages/Fleet";
+import FleetRequest from "./pages/FleetRequest";
 
 function AdminRoute({ children }) {
   const { user, loading, isAdmin } = useAuth();
@@ -25,11 +28,14 @@ function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/parts" element={<Parts />} />
         <Route path="/parts/:id" element={<PartDetail />} />
+        <Route path="/fleet" element={<Fleet />} />
+        <Route path="/fleet/request" element={<FleetRequest />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
         <Route path="/admin/parts" element={<AdminRoute><AdminParts /></AdminRoute>} />
         <Route path="/admin/inquiries" element={<AdminRoute><AdminInquiries /></AdminRoute>} />
+        <Route path="/admin/fleet" element={<AdminRoute><AdminFleet /></AdminRoute>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

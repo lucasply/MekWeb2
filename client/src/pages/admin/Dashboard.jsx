@@ -13,11 +13,15 @@ export default function AdminDashboard() {
       api.get("/parts", { params: { limit: 1 } }),
       api.get("/inquiries", { params: { limit: 5 } }),
       api.get("/inquiries", { params: { limit: 1, status: "PENDING" } }),
-    ]).then(([partsRes, inquiriesRes, pendingRes]) => {
+      api.get("/fleet",     { params: { limit: 1 } }),
+      api.get("/fleet",     { params: { limit: 1, status: "PENDING" } }),
+    ]).then(([partsRes, inquiriesRes, pendingRes, fleetRes, fleetPendingRes]) => {
       setStats({
-        totalParts: partsRes.data.total,
-        totalInquiries: inquiriesRes.data.total,
-        pendingInquiries: pendingRes.data.total,
+        totalParts:      partsRes.data.total,
+        totalInquiries:  inquiriesRes.data.total,
+        pendingInquiries:pendingRes.data.total,
+        totalFleet:      fleetRes.data.total,
+        pendingFleet:    fleetPendingRes.data.total,
       });
       setRecentInquiries(inquiriesRes.data.inquiries);
     }).catch(console.error)
@@ -34,15 +38,17 @@ export default function AdminDashboard() {
   return (
     <AdminLayout title="Dashboard">
       {loading ? (
-        <div className="grid sm:grid-cols-3 gap-6 mb-8">
-          {[1,2,3].map(i => <div key={i} className="h-28 bg-dark-700 rounded-2xl animate-pulse" />)}
+        <div className="grid sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+          {[1,2,3,4,5].map(i => <div key={i} className="h-28 bg-dark-700 rounded-2xl animate-pulse" />)}
         </div>
       ) : (
-        <div className="grid sm:grid-cols-3 gap-6 mb-8">
+        <div className="grid sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
           {[
-            { label: "Total Parts", value: stats?.totalParts ?? 0, link: "/admin/parts", color: "text-brand-500" },
-            { label: "Total Inquiries", value: stats?.totalInquiries ?? 0, link: "/admin/inquiries", color: "text-white" },
-            { label: "Pending Inquiries", value: stats?.pendingInquiries ?? 0, link: "/admin/inquiries?status=PENDING", color: "text-yellow-400" },
+            { label: "Total Parts",       value: stats?.totalParts      ?? 0, link: "/admin/parts",                color: "text-brand-500" },
+            { label: "Total Inquiries",   value: stats?.totalInquiries  ?? 0, link: "/admin/inquiries",            color: "text-white" },
+            { label: "Pending Inquiries", value: stats?.pendingInquiries?? 0, link: "/admin/inquiries?status=PENDING", color: "text-yellow-400" },
+            { label: "Fleet Inquiries",   value: stats?.totalFleet      ?? 0, link: "/admin/fleet",                color: "text-purple-400" },
+            { label: "Fleet Pending",     value: stats?.pendingFleet    ?? 0, link: "/admin/fleet?status=PENDING", color: "text-red-400" },
           ].map(s => (
             <Link key={s.label} to={s.link} className="bg-dark-700 border border-white/5 rounded-2xl p-6 hover:border-brand-500/30 transition-colors">
               <p className="text-sm text-white/40 mb-2">{s.label}</p>

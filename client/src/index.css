@@ -13,6 +13,6 @@
 
 @layer utilities {
   .text-gradient {
-    @apply bg-gradient-to-r from-brand-500 to-orange-300 bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-brand-500 to-red-300 bg-clip-text text-transparent;
   }
 }
